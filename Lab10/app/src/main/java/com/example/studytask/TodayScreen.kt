@@ -1,23 +1,11 @@
+
 package com.example.studytask
 
-
-
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -25,7 +13,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 
-// Slide 44
 @Composable
 fun TodayRoute(viewModel: TodayViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -35,14 +22,23 @@ fun TodayRoute(viewModel: TodayViewModel = viewModel()) {
         onTaskCheckedChange = { task, done ->
             viewModel.onTaskCheckedChange(task, done)
         },
-        onMessageShown = { viewModel.onMessageShown() }
+        onAddTask = { title, course ->
+            viewModel.addTask(title, course)
+        },
+        onDeleteTask = { task ->
+            viewModel.onDeleteTask(task)
+        },
+        onMessageShown = {
+            viewModel.onMessageShown()
+        }
     )
 }
 
 @Composable
 fun TaskRow(
     task: StudyTask,
-    onCheckedChange: (StudyTask, Boolean) -> Unit
+    onCheckedChange: (StudyTask, Boolean) -> Unit,
+    onDelete: (StudyTask) -> Unit
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Checkbox(
@@ -51,25 +47,34 @@ fun TaskRow(
                 onCheckedChange(task, done)
             }
         )
-        Column {
+
+        Column(modifier = Modifier.weight(1f)) {
             Text(task.title)
             Text(
                 task.course,
                 style = MaterialTheme.typography.bodySmall
             )
         }
+
+        TextButton(onClick = { onDelete(task) }) {
+            Text("Delete")
+        }
     }
 }
 
-// Slide 45
 @Composable
 fun TodayScreen(
     uiState: TodayUiState,
     onTaskCheckedChange: (StudyTask, Boolean) -> Unit,
+    onAddTask: (String, String) -> Unit,
+    onDeleteTask: (StudyTask) -> Unit,
     onMessageShown: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    var title by remember { mutableStateOf("") }
+    var course by remember { mutableStateOf("") }
 
     LaunchedEffect(uiState.message) {
         val message = uiState.message
@@ -79,35 +84,80 @@ fun TodayScreen(
         }
     }
 
-    // Slide 46
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
+
         Column(
-            Modifier.padding(innerPadding).padding(16.dp)
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Today",
-                    Modifier.weight(1f),
+                    text = "Today",
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.headlineMedium
                 )
-                TextButton(onClick = {
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            "Tick a task when you finish it"
-                        )
+
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                "Tick a task when you finish it"
+                            )
+                        }
                     }
-                }) {
+                ) {
                     Text("Help")
                 }
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("Task Title") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = course,
+                onValueChange = { course = it },
+                label = { Text("Course") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = {
+                    onAddTask(title, course)
+                    title = ""
+                    course = ""
+                },
+                enabled = title.isNotBlank() && course.isNotBlank()
+            ) {
+                Text("Add Task")
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (uiState.isLoading) {
                 CircularProgressIndicator()
             } else {
                 uiState.tasks.forEach { task ->
-                    TaskRow(task, onTaskCheckedChange)
+                    TaskRow(
+                        task = task,
+                        onCheckedChange = onTaskCheckedChange,
+                        onDelete = onDeleteTask
+                    )
                 }
             }
         }

@@ -1,4 +1,5 @@
 
+
 package com.example.studytask
 
 import android.os.Bundle
@@ -8,8 +9,10 @@ import androidx.activity.enableEdgeToEdge
 import com.example.studytask.ui.theme.StudyTaskTheme
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
 
         setContent {
