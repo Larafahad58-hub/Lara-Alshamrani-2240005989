@@ -9,6 +9,7 @@ All my Kotlin / Jetpack Compose labs in one place. Each folder is a complete And
 |--------|---------|---------------------|
 | [Lab4](Lab4) | Lab4 | [Lab4](https://github.com/Larafahad58-hub/Lab4) |
 | [Lab5](Lab5) | My Application | [Laab5](https://github.com/Larafahad58-hub/Laab5) |
+| [Lab6](Lab6) | StudyPlanner (Route, stateless Screen and ViewModel) | – |
 | [Lab7](Lab7) | Lab7 | [Lab7-](https://github.com/Larafahad58-hub/Lab7-) |
 | [Lab8](Lab8) | StudyTask | [Lab8.n](https://github.com/Larafahad58-hub/Lab8.n) |
 | [Lab10](Lab10) | StudyTask (Room database + Delete button) | [Lab10](https://github.com/Larafahad58-hub/Lab10) |
